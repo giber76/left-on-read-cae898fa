@@ -23,6 +23,10 @@ the elastic released its prisoner, a normal reply had aged into a
 late tax return, the one chore people avoid exactly this way.
 173 characters, one sentence, inside the 1-240 gate, no links,
 handles or personal details, no trailing newline.
+
+v4 (pre-submit revision): the checks below now also enforce the
+brief's "no links, no account handles, no file references" rule
+directly, so a future edit to entry.txt cannot silently break it.
 """
 
 import os
@@ -40,6 +44,10 @@ def main() -> int:
         raise SystemExit("entry must be one unpadded line, no trailing newline")
     if line.count(".") != 1 or not line.endswith("."):
         raise SystemExit("entry must be exactly one sentence")
+    lowered = line.lower()
+    for forbidden in ("http://", "https://", "www.", "@", ".txt", ".py"):
+        if forbidden in lowered:
+            raise SystemExit(f"entry must carry no links, handles or file references ({forbidden!r} found)")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
